@@ -64,7 +64,8 @@ export const RealtimePage = ({
   // const [setCurrentServer] = useAtom(curr entServerAtom);
   // const sizes = useAtomValue(chartsBoardSizesAtom);
 
-  React.useEffect(() => {
+  // application은 렌더마다 새 객체이므로 effect event로 읽는다. 이름/타입이 바뀔 때만 effect를 깨운다.
+  const syncCurrentTargetWithApplication = React.useEffectEvent(() => {
     if (application) {
       setServerMapCurrentTarget({
         ...application,
@@ -74,7 +75,12 @@ export const RealtimePage = ({
     } else {
       setServerMapCurrentTarget(undefined);
     }
-  }, [application?.applicationName, application?.serviceType]);
+  });
+  const applicationName = application?.applicationName;
+  const applicationServiceType = application?.serviceType;
+  React.useEffect(() => {
+    syncCurrentTargetWithApplication();
+  }, [applicationName, applicationServiceType]);
 
   // const handleClickNode = ({ label, type, imgPath }: MergedNode) => {
   //   setServerMapCurrentTarget({
@@ -94,7 +100,7 @@ export const RealtimePage = ({
         navigate(`${getPagePath(application!)}`);
       }
     }) as DatetimePickerChangeHandler,
-    [application, getPagePath, getRealtimePagePath],
+    [application, getPagePath, getRealtimePagePath, navigate],
   );
 
   return (

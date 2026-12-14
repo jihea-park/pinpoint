@@ -82,7 +82,7 @@ export const ServiceMapFetcher = ({ shouldPoll, ...props }: ServiceMapFetcherPro
 
   React.useEffect(() => {
     setDataAtom(data);
-  }, [data]);
+  }, [data, setDataAtom]);
 
   const handleClickNode: ServerMapCoreProps['onClickNode'] = ({ data: clickedData, eventType }) => {
     const { label, type, imgPath, id, nodes } = clickedData as MergedNode;
