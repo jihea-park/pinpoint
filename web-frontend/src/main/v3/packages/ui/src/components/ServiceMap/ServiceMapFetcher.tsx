@@ -14,8 +14,11 @@ import {
   useIsDefaultService,
   useServerMapSearchParameters,
 } from '@pinpoint-fe/ui/src/hooks';
+import { useServiceMapNodeFilter } from '@pinpoint-fe/ui/src/hooks/serverMap';
 import { useTranslation } from 'react-i18next';
 import {
+  getMergedLeafKeys,
+  isNodeHidden,
   findServiceGroupLink,
   findServiceGroupNode,
   flattenServiceMapResponse,
@@ -79,10 +82,34 @@ export const ServiceMapFetcher = ({ shouldPoll, ...props }: ServiceMapFetcherPro
     applicationMapData: data?.applicationMapData,
   });
   const { t } = useTranslation();
+  // DEFAULT service는 고른 application을 기준으로 그리므로 application을 바꾸면 다른 map이다.
+  // 숨긴 상태도 그때 초기화된다.
+  const [nodeFilter, setNodeFilter] = useServiceMapNodeFilter(
+    isDefaultService ? application : undefined,
+  );
 
   React.useEffect(() => {
     setDataAtom(data);
   }, [data]);
+
+  // 고른 노드(링크면 양 끝 중 하나)를 숨기면 선택을 푼다. 숨긴 노드의 수치를 우측 패널에 남겨 두지 않는다.
+  // id가 없는 선택은 기준 노드다(`ServerMapPage`가 기준 노드로 세운 선택).
+  // 묶음 노드와 묶음 링크는 끝에 자기 key가 없으므로(그래프가 만든 id) 안의 노드가 모두 숨겨졌을 때 푼다.
+  React.useEffect(() => {
+    if (!serverMapCurrentTarget) {
+      return;
+    }
+    const { type, id, source, target, nodes, edges } = serverMapCurrentTarget;
+    const mergedKeys =
+      type === 'node' ? getMergedLeafKeys(nodes) : (edges ?? []).map((edge) => edge.target);
+    const isMergedNodeHidden =
+      mergedKeys.length > 0 && mergedKeys.every((key) => isNodeHidden(nodeFilter, key));
+    const keys = type === 'edge' ? [source, target] : [id ?? baseNodeId];
+    if (isMergedNodeHidden || keys.some((key) => !!key && isNodeHidden(nodeFilter, key))) {
+      setServerMapCurrentTarget(undefined);
+      setCurrentServer(undefined);
+    }
+  }, [nodeFilter, serverMapCurrentTarget, baseNodeId, setServerMapCurrentTarget, setCurrentServer]);
 
   const handleClickNode: ServerMapCoreProps['onClickNode'] = ({ data: clickedData, eventType }) => {
     const { label, type, imgPath, id, nodes } = clickedData as MergedNode;
@@ -191,6 +218,8 @@ export const ServiceMapFetcher = ({ shouldPoll, ...props }: ServiceMapFetcherPro
       onFocusNode={() => setFocusNodeId(undefined)}
       baseNodeId={baseNodeId}
       inputPlaceHolder={t('COMMON.SEARCH_INPUT')}
+      nodeFilter={nodeFilter}
+      onChangeNodeFilter={setNodeFilter}
       {...props}
     />
   );
