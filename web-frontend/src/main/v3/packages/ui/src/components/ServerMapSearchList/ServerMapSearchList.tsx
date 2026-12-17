@@ -84,6 +84,13 @@ export const ServerMapSearchList = ({
                         <label htmlFor={allCheckboxId} className="flex-1 cursor-pointer">
                           All
                         </label>
+                        {/* All이 하는 일. 행의 service 이름과 같은 모양이다. */}
+                        <div
+                          className="max-w-[60%] pl-2 text-xs truncate shrink-0 text-muted-foreground"
+                          title={t('SERVER_MAP.NODE_FILTER_ALL')}
+                        >
+                          {t('SERVER_MAP.NODE_FILTER_ALL')}
+                        </div>
                       </div>
                     </div>
                   )}

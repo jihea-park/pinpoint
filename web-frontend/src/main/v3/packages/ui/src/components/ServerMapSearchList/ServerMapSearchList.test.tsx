@@ -97,6 +97,12 @@ describe('ServerMapSearchList', () => {
       expect(screen.getByRole('listbox').contains(all)).toBe(false);
     });
 
+    test('should describe what All does next to it', () => {
+      renderList({ nodeFilter: makeNodeFilter() });
+
+      expect(screen.getByText('SERVER_MAP.NODE_FILTER_ALL')).not.toBeNull();
+    });
+
     test('should not render the All checkbox without a node filter', () => {
       renderList();
 
